@@ -6,12 +6,11 @@ public class PlayerMove : MonoBehaviour
     public float speed = 1f;
     public float runSpeed = 8f;
     public float jumpForce = 6.5f;
-    public float dashEnergyCost = 20f;
     [SerializeField, Min(0.01f)] private float animationFadeDuration = 0.18f;
     private InputActions input;
     private Rigidbody rb;
-    private PlayerEnergy energy;
     private Animator animator;
+    private PlayerAttack playerAttack;
     private static readonly int SpeedParameter = Animator.StringToHash("Speed");
     private static readonly int JumpStartState = Animator.StringToHash("Base Layer.JumpStart");
     private static readonly int JumpLoopState = Animator.StringToHash("Base Layer.JumpLoop");
@@ -26,8 +25,8 @@ public class PlayerMove : MonoBehaviour
     {
         input = new InputActions();
         rb = GetComponent<Rigidbody>();
-        energy = GetComponent<PlayerEnergy>();
         animator = GetComponentInChildren<Animator>();
+        playerAttack = GetComponent<PlayerAttack>();
     }
 
     private void OnEnable()
@@ -54,6 +53,10 @@ public class PlayerMove : MonoBehaviour
     private void FixedUpdate()
     {
         Vector2 moveInput = input.Player.Move.ReadValue<Vector2>();
+        if (playerAttack != null && playerAttack.IsPunching)
+        {
+            moveInput = Vector2.zero;
+        }
 
         // プレイヤーの向きを基準に移動方向を作成
         Vector3 moveDirection =
@@ -62,18 +65,9 @@ public class PlayerMove : MonoBehaviour
 
         moveDirection.Normalize();
 
-        bool dash =
-        input.Player.Dash.IsPressed() &&
-        energy.HasEnergy(dashEnergyCost * Time.fixedDeltaTime);
+        bool dash = input.Player.Dash.IsPressed();
 
         bool isMoving = moveInput.sqrMagnitude > 0.01f;
-
-        if (dash)
-        {
-            energy.Consume(
-                dashEnergyCost * Time.fixedDeltaTime
-            );
-        }
 
         float currentSpeed =
             dash ? runSpeed : speed;
@@ -110,7 +104,8 @@ public class PlayerMove : MonoBehaviour
     {
         UpdateJumpAnimation();
 
-        if (input.Player.Jump.IsPressed() && isGrounded)
+        if (input.Player.Jump.IsPressed() && isGrounded &&
+            (playerAttack == null || !playerAttack.IsPunching))
         {
             jumpRequested = true;
         }
@@ -140,7 +135,6 @@ public class PlayerMove : MonoBehaviour
             return;
         }
 
-        // If the player moves during the landing pose, return to locomotion to avoid foot sliding.
         if (isLanding && hasMoveInput)
         {
             isJumping = false;

@@ -9,6 +9,8 @@ public class PlayerAttack : MonoBehaviour
     private PlayerMove playerMove;
     private bool isPunching;
 
+    public bool IsPunching => isPunching;
+
     private static readonly int PunchState = Animator.StringToHash("Base Layer.PunchJab");
     private static readonly int PunchShortName = Animator.StringToHash("PunchJab");
 
