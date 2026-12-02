@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 0048eb30e0b7f754d915d1d6efb2faf3
+guid: b939f18e759dd3f4f9387efaeef08fd1
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -7,7 +7,7 @@ TextureImporter:
   mipmaps:
     mipMapMode: 0
     enableMipMap: 1
-    sRGBTexture: 1
+    sRGBTexture: 0
     linearTexture: 0
     fadeOut: 0
     borderMipMap: 0
@@ -53,8 +53,10 @@ TextureImporter:
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 0
+  spriteTessellationMethod: 0
   spriteTessellationDetail: -1
-  textureType: 0
+  spriteGeometrySubdivision: -1
+  textureType: 1
   textureShape: 1
   singleChannelComponent: 0
   flipbookRows: 1

@@ -257,6 +257,7 @@ MonoBehaviour:
       m_Action: Change Weather
       m_Flags: 0
     m_Flags: 0
+    m_Priority: 0
 --- !u!1 &979198778
 GameObject:
   m_ObjectHideFlags: 0
@@ -363,7 +364,6 @@ GameObject:
   - component: {fileID: 1139151033}
   - component: {fileID: 1139151032}
   - component: {fileID: 1139151031}
-  - component: {fileID: 1139151035}
   - component: {fileID: 1139151036}
   m_Layer: 0
   m_Name: Main Camera
@@ -490,23 +490,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &1139151035
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1139151030}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a3e6b75edefba5a47b957b98b158bec1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CameraFollowLook
-  target: {fileID: 1342169453}
-  height: 2
-  distance: 6
-  sideOffset: 0
-  smoothSpeed: 6
 --- !u!114 &1139151036
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -696,10 +679,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ef38e4a288f2934782d6bc074867b41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMove
-  speed: 5
-  runSpeed: 8
+  speed: 3
+  runSpeed: 7
   jumpForce: 6.5
-  dashEnergyCost: 20
   animationFadeDuration: 0.18
 --- !u!54 &1342169457
 Rigidbody:
@@ -826,13 +808,13 @@ MonoBehaviour:
   m_CustomShadowLayers: 0
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
-  m_SoftShadowQuality: 1
+  m_SoftShadowQuality: 0
   m_RenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1
   m_ShadowRenderingLayersMask:
     serializedVersion: 0
-    m_Bits: 1
+    m_Bits: 0
   m_Version: 4
   m_LightLayerMask: 1
   m_ShadowLayerMask: 1
@@ -911,13 +893,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1885479601}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.27059805, y: 0.6532815, z: -0.27059805, w: 0.6532815}
+  m_LocalRotation: {x: 0.35355338, y: 0.35355338, z: -0.1464466, w: 0.8535535}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 45, y: 90, z: 0}
+  m_LocalEulerAnglesHint: {x: 45, y: 45, z: 0}
 --- !u!1 &1925738485
 GameObject:
   m_ObjectHideFlags: 0
@@ -970,7 +952,6 @@ MonoBehaviour:
   speed: 5
   runSpeed: 8
   jumpForce: 6.5
-  dashEnergyCost: 20
   animationFadeDuration: 0.18
 --- !u!54 &1925738488
 Rigidbody:
