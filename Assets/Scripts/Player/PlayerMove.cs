@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 public class PlayerMove : MonoBehaviour
 {
-    public float speed = 1f;
+    public float speed = 0.3f;
     public float runSpeed = 8f;
     public float jumpForce = 6.5f;
     [SerializeField, Min(0.01f)] private float animationFadeDuration = 0.18f;
