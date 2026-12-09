@@ -6,6 +6,7 @@ public class PlayerMove : MonoBehaviour
     public float speed = 1.0f;
     public float runSpeed = 8f;
     public float jumpForce = 6.5f;
+    [SerializeField, Range(0f, 89f)] private float maxClimbSlopeAngle = 45f;
     [SerializeField, Min(0.01f)] private float animationFadeDuration = 0.18f;
     private InputActions input;
     private Rigidbody rb;
@@ -16,6 +17,8 @@ public class PlayerMove : MonoBehaviour
     private static readonly int JumpLoopState = Animator.StringToHash("Base Layer.JumpLoop");
     private static readonly int JumpLandState = Animator.StringToHash("Base Layer.JumpLand");
     private bool isGrounded = true;
+    private Vector3 groundNormal = Vector3.up;
+    private bool hasGroundContact;
     private bool jumpRequested;
     private bool isJumping;
     private bool isLanding;
@@ -41,12 +44,40 @@ public class PlayerMove : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        isGrounded = true;
+        UpdateGroundInfo(collision);
+    }
+
+    private void OnCollisionStay(Collision collision)
+    {
+        UpdateGroundInfo(collision);
     }
 
     private void OnCollisionExit(Collision collision)
     {
         isGrounded = false;
+        hasGroundContact = false;
+        groundNormal = Vector3.up;
+    }
+
+    private void UpdateGroundInfo(Collision collision)
+    {
+        float highestNormalY = -1f;
+        Vector3 bestNormal = Vector3.up;
+
+        foreach (ContactPoint contact in collision.contacts)
+        {
+            if (contact.normal.y > highestNormalY)
+            {
+                highestNormalY = contact.normal.y;
+                bestNormal = contact.normal;
+            }
+        }
+
+        if (highestNormalY <= 0f) return;
+
+        groundNormal = bestNormal.normalized;
+        hasGroundContact = true;
+        isGrounded = Vector3.Angle(groundNormal, Vector3.up) <= maxClimbSlopeAngle;
     }
 
 
@@ -65,6 +96,15 @@ public class PlayerMove : MonoBehaviour
 
         moveDirection.Normalize();
 
+        if (hasGroundContact && Vector3.Angle(groundNormal, Vector3.up) > maxClimbSlopeAngle)
+        {
+            Vector3 uphillDirection = Vector3.ProjectOnPlane(-groundNormal, Vector3.up).normalized;
+            if (uphillDirection.sqrMagnitude > 0f && Vector3.Dot(moveDirection, uphillDirection) > 0f)
+            {
+                moveDirection = Vector3.ProjectOnPlane(moveDirection, uphillDirection).normalized;
+            }
+        }
+
         bool dash = input.Player.Dash.IsPressed();
 
         bool isMoving = moveInput.sqrMagnitude > 0.01f;
@@ -74,8 +114,7 @@ public class PlayerMove : MonoBehaviour
 
         if (animator != null)
         {
-            // Blend Tree: Speed 0 is Idle, Speed 5 is Walk, Speed 10 is Sprint.
-            // The state speed is fixed in the controller, so this only selects the clip.
+            // ブレンドtツリーを調整
             float targetAnimationSpeed = isMoving ? (dash ? 10f : 5f) : 0f;
             animator.SetFloat(SpeedParameter, targetAnimationSpeed, animationFadeDuration, Time.fixedDeltaTime);
         }

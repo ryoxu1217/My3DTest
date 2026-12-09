@@ -26,9 +26,6 @@ public class WeatherPreset
 
 public class WeatherManager : MonoBehaviour
 {
-    [Header("参照")]
-    [SerializeField] private Light directionalLight;
-
     [Header("パーティクル追従設定")]
     [Tooltip("パーティクルが追従するターゲット（未設定の場合はこのオブジェクト自身）")]
     [SerializeField] private Transform followTarget;
@@ -36,6 +33,11 @@ public class WeatherManager : MonoBehaviour
     [Header("遷移設定")]
     [Tooltip("天候が切り替わるまでの時間（秒）")]
     [SerializeField] private float transitionDuration = 2.0f;
+
+    [Header("Fog Light Tint")]
+    [Tooltip("太陽光の色をフォグ色に混ぜる割合")]
+    [SerializeField, Range(0f, 1f)] private float fogLightColorBlend = 0.15f;
+    [SerializeField] private Light directionalLight;
 
     [Header("天候一覧")]
     [SerializeField] private List<WeatherPreset> weatherPresets = new List<WeatherPreset>();
@@ -46,6 +48,18 @@ public class WeatherManager : MonoBehaviour
 
     private int currentWeatherIndex = 0;
     private Coroutine transitionCoroutine;
+    private Color currentLightColor = Color.white;
+    private float currentLightIntensity = 1f;
+    private Color currentFogBaseColor = Color.gray;
+
+    public Color CurrentLightColor => currentLightColor;
+    public float CurrentLightIntensity => currentLightIntensity;
+
+    private void Awake()
+    {
+        if (directionalLight == null)
+            directionalLight = FindObjectOfType<Light>();
+    }
 
     private void OnEnable()
     {
@@ -70,6 +84,7 @@ public class WeatherManager : MonoBehaviour
     private void LateUpdate()
     {
         FollowTargetWithParticles();
+        UpdateFogColor();
     }
 
     private void FollowTargetWithParticles()
@@ -128,16 +143,14 @@ public class WeatherManager : MonoBehaviour
     {
         WeatherPreset preset = weatherPresets[index];
 
-        if (directionalLight != null)
-        {
-            directionalLight.color = preset.lightColor;
-            directionalLight.intensity = preset.lightIntensity;
-        }
+        currentLightColor = preset.lightColor;
+        currentLightIntensity = preset.lightIntensity;
 
         RenderSettings.fog = preset.enableFog;
         if (preset.enableFog)
         {
-            RenderSettings.fogColor = preset.fogColor;
+            currentFogBaseColor = preset.fogColor;
+            UpdateFogColor();
             RenderSettings.fogDensity = preset.fogDensity;
         }
         else
@@ -154,11 +167,11 @@ public class WeatherManager : MonoBehaviour
     {
         UpdateParticles(target);
 
-        Color startLightColor = directionalLight != null ? directionalLight.color : Color.white;
-        float startLightIntensity = directionalLight != null ? directionalLight.intensity : 1.0f;
+        Color startLightColor = currentLightColor;
+        float startLightIntensity = currentLightIntensity;
 
         bool wasFogEnabled = RenderSettings.fog;
-        Color startFogColor = RenderSettings.fogColor;
+        Color startFogColor = currentFogBaseColor;
         float startFogDensity = wasFogEnabled ? RenderSettings.fogDensity : 0f;
 
         float targetFogDensity = target.enableFog ? target.fogDensity : 0f;
@@ -178,31 +191,27 @@ public class WeatherManager : MonoBehaviour
             float t = Mathf.Clamp01(elapsed / duration);
             float smoothT = Mathf.SmoothStep(0f, 1f, t);
 
-            if (directionalLight != null)
-            {
-                directionalLight.color = Color.Lerp(startLightColor, target.lightColor, smoothT);
-                directionalLight.intensity = Mathf.Lerp(startLightIntensity, target.lightIntensity, smoothT);
-            }
+            currentLightColor = Color.Lerp(startLightColor, target.lightColor, smoothT);
+            currentLightIntensity = Mathf.Lerp(startLightIntensity, target.lightIntensity, smoothT);
 
             if (RenderSettings.fog)
             {
-                RenderSettings.fogColor = Color.Lerp(startFogColor, targetFogColor, smoothT);
+                currentFogBaseColor = Color.Lerp(startFogColor, targetFogColor, smoothT);
+                UpdateFogColor();
                 RenderSettings.fogDensity = Mathf.Lerp(startFogDensity, targetFogDensity, smoothT);
             }
 
             yield return null;
         }
 
-        if (directionalLight != null)
-        {
-            directionalLight.color = target.lightColor;
-            directionalLight.intensity = target.lightIntensity;
-        }
+        currentLightColor = target.lightColor;
+        currentLightIntensity = target.lightIntensity;
 
         if (target.enableFog)
         {
             RenderSettings.fog = true;
-            RenderSettings.fogColor = target.fogColor;
+            currentFogBaseColor = target.fogColor;
+            UpdateFogColor();
             RenderSettings.fogDensity = target.fogDensity;
         }
         else
@@ -213,6 +222,14 @@ public class WeatherManager : MonoBehaviour
 
         transitionCoroutine = null;
         Debug.Log($"天候を変更しました: {target.weatherName}");
+    }
+
+    private void UpdateFogColor()
+    {
+        if (!RenderSettings.fog) return;
+
+        Color lightColor = directionalLight != null ? directionalLight.color : Color.white;
+        RenderSettings.fogColor = Color.Lerp(currentFogBaseColor, lightColor, fogLightColorBlend);
     }
 
     private void UpdateParticles(WeatherPreset target)
