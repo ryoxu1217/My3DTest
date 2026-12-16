@@ -1074,7 +1074,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1342169452}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ffb82a71da547fc4da2da7b6a57784c0, type: 3}
+  m_Script: {fileID: 11500000, guid: 744c0d508ab9cbb4181586fd1a986585, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
   maxSlots: 20
