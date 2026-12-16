@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f7f8218418cd9954aaaa0ec8818782df, type: 3}
-  m_Name: New Test Data
+  m_Name: Iron
   m_EditorClassIdentifier: Assembly-CSharp::TestData
-  Name: 
-  MHP: 1
-  ATK: 1
+  Name: "\u9244"
+  MHP: 0
+  ATK: 0

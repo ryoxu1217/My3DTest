@@ -114,7 +114,7 @@ public class PlayerMove : MonoBehaviour
 
         if (animator != null)
         {
-            // ブレンドtツリーを調整
+            // ブレンドツリーを調整
             float targetAnimationSpeed = isMoving ? (dash ? 10f : 5f) : 0f;
             animator.SetFloat(SpeedParameter, targetAnimationSpeed, animationFadeDuration, Time.fixedDeltaTime);
         }

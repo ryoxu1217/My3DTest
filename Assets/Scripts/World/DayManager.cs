@@ -74,10 +74,24 @@ public class DayManager : MonoBehaviour
 
     public void AdvanceTime(float hours)
     {
-        float previousTime = timeOfDay;
-        SetTimeOfDay(timeOfDay + hours);
-        if (hours > 0f && timeOfDay < previousTime)
+        if (hours <= 0f)
+        {
+            SetTimeOfDay(timeOfDay + hours);
+            return;
+        }
+
+        float totalTime = timeOfDay + hours;
+        int daysPassed = Mathf.FloorToInt(totalTime / 24f);
+        SetTimeOfDay(totalTime);
+        for (int i = 0; i < daysPassed; i++)
             DayStarted?.Invoke();
+    }
+
+    public void SkipToNextDay(float morningHour = 6f)
+    {
+        float targetHour = Mathf.Repeat(morningHour, 24f);
+        float hoursUntilNextDay = 24f - timeOfDay + targetHour;
+        AdvanceTime(hoursUntilNextDay);
     }
 
     public void SetAutomaticTime(bool enabled)
